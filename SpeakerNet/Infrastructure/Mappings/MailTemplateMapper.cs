@@ -22,7 +22,6 @@ namespace SpeakerNet.Infrastructure.Mappings
             if (template == null)
                 return null;
             return new EditMailTemplateModel {
-                Id = template.Id,
                 Description = template.Description,
                 Subject = template.Subject,
                 Body = template.Body
