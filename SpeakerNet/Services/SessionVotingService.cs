@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Aperea.Data;
-using Aperea.Infrastructure.Mappings;
+using SpeakerNet.Infrastructure.Mappings;
 using Microsoft.AspNet.SignalR;
 using SpeakerNet.Hubs;
 using SpeakerNet.Models;
@@ -32,7 +32,19 @@ namespace SpeakerNet.Services
         public IEnumerable<ListSessionVotingModel> GetListSessionVotingModel()
         {
             var wikiEngine = new WikiPlex.WikiEngine();
-            ListSessionVotingModel[] votingModels = sessionRepository.Entities.Project().ToArray<ListSessionVotingModel>();
+            ListSessionVotingModel[] votingModels = sessionRepository.Entities
+                .Select(s => new ListSessionVotingModel {
+                    Id = s.Id,
+                    Name = s.Name,
+                    Abstract = s.Abstract,
+                    SpeakerId = s.Speaker.Id,
+                    SpeakerFirstName = s.Speaker.FirstName,
+                    SpeakerLastName = s.Speaker.LastName,
+                    SpeakerCompanyName = s.Speaker.CompanyName,
+                    Level = s.Level,
+                    Duration = s.Duration
+                })
+                .ToArray();
             foreach (var model in votingModels)
             {
                 model.Abstract = wikiEngine.Render(model.Abstract);
@@ -42,7 +54,7 @@ namespace SpeakerNet.Services
 
         public SessionVotingDetailModel GetSessionDetailModel(int id)
         {
-            return sessionRepository.Entities.Single(s => s.Id == id).MapTo<SessionVotingDetailModel>();
+            return SessionMapper.ToVotingDetailModel(sessionRepository.Entities.Single(s => s.Id == id));
         }
 
         public IEnumerable<VoteResult> Vote(int id, int points)

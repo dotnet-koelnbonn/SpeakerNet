@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Aperea.Data;
-using SpeakerNet.Extensions;
+using SpeakerNet.Infrastructure.Mappings;
 using SpeakerNet.Models;
 using SpeakerNet.ViewModels;
 
@@ -41,7 +41,7 @@ namespace SpeakerNet.Services
 
         public EditEventModel GetEditEventModel(int eventId)
         {
-            return GetEvent(eventId).MapFrom<Event, EditEventModel>();
+            return EventMapper.ToEditModel(GetEvent(eventId));
         }
 
         private Event GetEvent(int eventId)
@@ -52,13 +52,13 @@ namespace SpeakerNet.Services
         public void UpdateEvent(int eventId, EditEventModel model)
         {
             var evt = GetEvent(eventId);
-            model.MapTo(evt);
+            EventMapper.UpdateFromEditModel(model, evt);
             repository.SaveChanges();
         }
 
         public DetailsEventModel GetDetailsEventModel(int eventId)
         {
-            var model= GetEvent(eventId).MapFrom<Event, DetailsEventModel>();
+            var model = EventMapper.ToDetailsModel(GetEvent(eventId));
             var sessions = from s in sessionRepository.Entities
                            where s.Event.Id == eventId
                            orderby s.Selected descending, s.Duration, s.Speaker.LastName, s.Speaker.FirstName

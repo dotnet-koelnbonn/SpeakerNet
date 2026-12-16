@@ -77,20 +77,12 @@
       <SpecificVersion>False</SpecificVersion>
       <HintPath>..\packages\Aperea.Bootstrap.0.7.3.69\lib\net40\Aperea.Bootstrap.dll</HintPath>
     </Reference>
-    <Reference Include="Aperea.Bootstrap.Mvc, Version=0.7.3.69, Culture=neutral, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\packages\Aperea.Bootstrap.Mvc.0.7.3.69\lib\net40\Aperea.Bootstrap.Mvc.dll</HintPath>
-    </Reference>
     <Reference Include="Aperea.Data.EntityFramework">
       <HintPath>..\packages\Aperea.Data.EntityFramework.0.7.3.69\lib\net40\Aperea.Data.EntityFramework.dll</HintPath>
     </Reference>
     <Reference Include="Aperea.Identity, Version=0.7.3.69, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
       <HintPath>..\packages\Aperea.Identity.0.7.3.69\lib\net40\Aperea.Identity.dll</HintPath>
-    </Reference>
-    <Reference Include="AutoMapper, Version=2.2.1.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\packages\AutoMapper.2.2.1-ci9001\lib\net40\AutoMapper.dll</HintPath>
     </Reference>
     <Reference Include="ColorCode">
       <HintPath>..\packages\ColorCode.1.0.1\lib\ColorCode.dll</HintPath>
@@ -202,9 +194,10 @@
     <Compile Include="Extensions\FormatterExtensions.cs" />
     <Compile Include="Hubs\VotingResultHub.cs" />
     <Compile Include="Infrastructure\Initialize\InitializeBundles.cs" />
-    <Compile Include="Infrastructure\Mappings\MailTemplateProfile.cs" />
-    <Compile Include="Infrastructure\Mappings\SessionProfile.cs" />
-    <Compile Include="Infrastructure\Mappings\SpeakerProfile.cs" />
+    <Compile Include="Infrastructure\Mappings\EventMapper.cs" />
+    <Compile Include="Infrastructure\Mappings\MailTemplateMapper.cs" />
+    <Compile Include="Infrastructure\Mappings\SessionMapper.cs" />
+    <Compile Include="Infrastructure\Mappings\SpeakerMapper.cs" />
     <Compile Include="Migrations\201302071708052_Votes.cs" />
     <Compile Include="Migrations\201302071708052_Votes.Designer.cs">
       <DependentUpon>201302071708052_Votes.cs</DependentUpon>
@@ -240,16 +233,19 @@
     <Compile Include="Data\SpeaketNetDatabaseInitializer.cs" />
     <Compile Include="Attributes\LabelAttribute.cs" />
     <Compile Include="Extensions\HtmlExtensions.cs" />
-    <Compile Include="Extensions\MappingHelper.cs" />
     <Compile Include="Extensions\MetadataExtensions.cs" />
     <Compile Include="Extensions\SpeakerNavigation.cs" />
     <Compile Include="FilterAttributes\AdminOnlyAttribute.cs" />
     <Compile Include="Infrastructure\Initialize\InitializeAntiForgeryToken.cs" />
     <Compile Include="Infrastructure\Mvc\DatabaseContextActionInvoker.cs" />
     <Compile Include="Infrastructure\IoC\ApplicationRegistry.cs" />
+    <Compile Include="Infrastructure\IoC\MvcRegistry.cs" />
+    <Compile Include="Infrastructure\IoC\StructureMapDependencyResolver.cs" />
+    <Compile Include="Infrastructure\Initialize\InitializeMvc.cs" />
+    <Compile Include="Infrastructure\Mvc\ReleaseAndDisposeAllHttpScopedObjectsFilter.cs" />
+    <Compile Include="Infrastructure\Mvc\ValidateAntiForgeryTokenFilter.cs" />
     <Compile Include="Infrastructure\Initialize\DatabaseInitialize.cs" />
     <Compile Include="Infrastructure\Initialize\InitializeMvcRoutes.cs" />
-    <Compile Include="Infrastructure\Mappings\MapperInitialize.cs" />
     <Compile Include="Infrastructure\Initialize\RegisterGlobalFilters.cs" />
     <Compile Include="Controllers\AccountController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
