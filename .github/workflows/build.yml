@@ -1,0 +1,41 @@
+name: build
+
+on:
+  pull_request:
+  push:
+    branches: [fix/dependency-security-updates]
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: microsoft/setup-msbuild@v2
+
+      - uses: nuget/setup-nuget@v2
+
+      - name: Restore packages
+        run: nuget restore SpeakerNet.sln
+
+      - name: Build
+        run: msbuild SpeakerNet.sln /p:Configuration=Release /p:TargetFrameworkVersion=v4.8 /m /v:minimal
+
+      - name: Test
+        shell: pwsh
+        run: |
+          nuget install xunit.runners -Version 1.9.2 -OutputDirectory "$env:RUNNER_TEMP\runners"
+          $xunit = Get-ChildItem "$env:RUNNER_TEMP\runners" -Recurse -Filter "xunit.console.clr4.exe" | Select-Object -First 1
+          if (-not $xunit) { Write-Error "xunit console runner not found"; exit 1 }
+          & $xunit.FullName "SpeakerWeb.Tests\bin\Release\SpeakerWeb.Tests.dll"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $mspec = Get-ChildItem packages -Recurse -Filter "mspec-clr4.exe" | Select-Object -First 1
+          if (-not $mspec) { Write-Error "mspec runner not found"; exit 1 }
+          & $mspec.FullName "SpeakerWeb.Tests\bin\Release\SpeakerWeb.Tests.dll"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

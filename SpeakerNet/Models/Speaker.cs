@@ -1,4 +1,6 @@
-﻿using System;
+﻿extern alias EF;
+
+using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -39,7 +41,7 @@ namespace SpeakerNet.Models
         [StringLength(128)]
         public string LastName { get; set; }
 
-        [NotMapped]
+        [EF::System.ComponentModel.DataAnnotations.Schema.NotMapped]
         public string FullName
         {
             get { return string.Format("{0} {1}", FirstName, LastName); }
