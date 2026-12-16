@@ -1,4 +1,6 @@
-﻿using System;
+﻿extern alias EF;
+
+using System;
 using System.ComponentModel.DataAnnotations;
 
 namespace SpeakerNet.Models
@@ -10,7 +12,7 @@ namespace SpeakerNet.Models
         public Speaker Speaker { get; set; }
 
         [Required]
-        [MaxLength]
+        [EF::System.ComponentModel.DataAnnotations.MaxLength]
         public byte[] Picture { get; set; }
         
         [Required]

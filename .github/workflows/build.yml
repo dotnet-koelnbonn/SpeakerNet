@@ -1,0 +1,35 @@
+name: build
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [fix/dependency-security-updates]
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  SLN: talks/2009_06_aspnetmvc/quelltext/MvcUserGroupTour.sln
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
+      - uses: nuget/setup-nuget@v2
+      - name: Link VS web targets to legacy import path (CI only)
+        shell: pwsh
+        run: |
+          $t = Get-ChildItem 'C:\Program Files\Microsoft Visual Studio' -Recurse -Filter Microsoft.WebApplication.targets -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $t) { Write-Host 'Microsoft.WebApplication.targets not found'; exit 1 }
+          $vsTools = Split-Path (Split-Path $t.FullName)
+          Write-Host "Found $($t.FullName)"
+          $ext = $t.FullName.Substring(0, $t.FullName.IndexOf('\Microsoft\VisualStudio\'))
+          $dst = Join-Path $ext 'Microsoft\VisualStudio\v9.0'
+          New-Item -ItemType Directory -Force -Path (Split-Path $dst) | Out-Null
+          New-Item -ItemType Junction -Path $dst -Target $vsTools | Out-Null
+          Write-Host "Linked $dst -> $vsTools"
+      - name: Restore
+        run: nuget restore $env:SLN
+      - name: Build
+        run: msbuild $env:SLN /p:Configuration=Release /p:TargetFrameworkVersion=v4.8 /m /v:minimal
