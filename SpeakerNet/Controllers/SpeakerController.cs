@@ -4,6 +4,7 @@ using System.Web;
 using System.Web.Mvc;
 using SpeakerNet.Extensions;
 using SpeakerNet.FilterAttributes;
+using SpeakerNet.Infrastructure.Mappings;
 using SpeakerNet.Models;
 using SpeakerNet.Services;
 using SpeakerNet.ViewModels;
@@ -28,12 +29,12 @@ namespace SpeakerNet.Controllers
 
         public ActionResult Details(Guid id)
         {
-            return View(speakerService.GetSpeaker(id).MapFrom<Speaker, SpeakerEditModel>());
+            return View(SpeakerMapper.ToEditModel(speakerService.GetSpeaker(id)));
         }
 
         public ActionResult Edit(Guid id)
         {
-            return View(speakerService.GetSpeaker(id).MapFrom<Speaker, SpeakerEditModel>());
+            return View(SpeakerMapper.ToEditModel(speakerService.GetSpeaker(id)));
         }
 
         [HttpPost]
@@ -58,7 +59,7 @@ namespace SpeakerNet.Controllers
         [AdminOnly]
         public ActionResult SendMail(Guid id)
         {
-            var sendMailModel = speakerService.GetSpeaker(id).MapFrom<Speaker, SpeakerSendMailModel>();
+            var sendMailModel = SpeakerMapper.ToSendMailModel(speakerService.GetSpeaker(id));
             AddTemplates(sendMailModel);
             return View(sendMailModel);
         }
@@ -104,7 +105,7 @@ namespace SpeakerNet.Controllers
                     ModelState.AddModelError("", string.Format("{0}: {1} ", e.GetType().Name, e.Message));
                 }
             }
-            var sendMailModel = speakerService.GetSpeaker(id).MapFrom<Speaker, SpeakerSendMailModel>();
+            var sendMailModel = SpeakerMapper.ToSendMailModel(speakerService.GetSpeaker(id));
             AddTemplates(sendMailModel);
             return View(sendMailModel);
         }

@@ -4,7 +4,7 @@ using Aperea.Data;
 using SpeakerNet.Models;
 using SpeakerNet.ViewModels;
 using System.Linq;
-using SpeakerNet.Extensions;
+using SpeakerNet.Infrastructure.Mappings;
 
 namespace SpeakerNet.Services
 {
@@ -35,13 +35,13 @@ namespace SpeakerNet.Services
 
         public DetailsMailTemplateModel FindDetailsMailTemplateModel(Guid id)
         {
-            return FindMailTemplate(id).MapFrom<MailTemplate, DetailsMailTemplateModel>();
+            return MailTemplateMapper.ToDetailsModel(FindMailTemplate(id));
         }
 
 
         public bool CreateMailTemplate(CreateMailTemplateModel model)
         {
-            var newTemplate = model.MapFrom<CreateMailTemplateModel, MailTemplate>();
+            var newTemplate = MailTemplateMapper.ToEntity(model);
             repository.Add(newTemplate);
             repository.SaveChanges();
             return true;
@@ -50,7 +50,7 @@ namespace SpeakerNet.Services
 
         public EditMailTemplateModel FindEditMailTemplateModel(Guid id)
         {
-            return FindMailTemplate(id).MapFrom<MailTemplate, EditMailTemplateModel>();
+            return MailTemplateMapper.ToEditModel(FindMailTemplate(id));
         }
 
         public bool UpdateMailTemplate(Guid id, EditMailTemplateModel model)
@@ -58,7 +58,7 @@ namespace SpeakerNet.Services
             var currentTemplate = FindMailTemplate(id);
             if (currentTemplate == null)
                 return false;
-            model.MapTo(currentTemplate);
+            MailTemplateMapper.UpdateFromEditModel(model, currentTemplate);
             repository.SaveChanges();
             return true;
         }

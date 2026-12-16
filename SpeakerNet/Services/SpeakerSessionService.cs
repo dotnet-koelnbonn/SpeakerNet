@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Aperea.Data;
-using SpeakerNet.Extensions;
+using SpeakerNet.Infrastructure.Mappings;
 using SpeakerNet.Models;
 using SpeakerNet.ViewModels;
 
@@ -27,8 +27,8 @@ namespace SpeakerNet.Services
         {
             var speaker = GetSpeaker(speakerId);
             var sessions = repository.Entities.Where(s => s.Speaker.Id == speaker.Id).ToList();
-            var model = speaker.MapFrom<Speaker, SpeakerSessionListModel>();
-            model.Sessions = sessions.MapFrom<Session, SpeakerSessionIndexModel>();
+            var model = SpeakerMapper.ToSessionListModel(speaker);
+            model.Sessions = sessions.Select(SessionMapper.ToIndexModel).ToList();
             return model;
         }
 
@@ -59,13 +59,14 @@ namespace SpeakerNet.Services
             return eventRepository.Entities
                 .OrderBy(e => e.Name)
                 .ToList()
-                .MapFrom<Event, DetailsEventModel>();
+                .Select(EventMapper.ToDetailsModel)
+                .ToList();
         }
 
         public EditSessionModel GetEditSessionModel(Guid speakerId, int sessionId)
         {
             var session = GetSession(speakerId, sessionId);
-            return session.MapFrom<Session, EditSessionModel>();
+            return SessionMapper.ToEditModel(session);
         }
 
         public void UpdateSession(Guid speakerId, int sessionId, EditSessionModel model)
@@ -73,13 +74,13 @@ namespace SpeakerNet.Services
             var session = GetSession(speakerId, sessionId);
             var theEvent = GetEvent(model.EventId);
             session.Event = theEvent;
-            model.MapTo(session);
+            SessionMapper.UpdateFromEditModel(model, session);
             repository.SaveChanges();
         }
 
         public DisplaySessionModel GetDisplaySessionModel(Guid speakerId, int sessionId)
         {
-            return GetSession(speakerId, sessionId).MapFrom<Session, DisplaySessionModel>();
+            return SessionMapper.ToDisplayModel(GetSession(speakerId, sessionId));
         }
 
         public void ToogleSelected(Guid speakerId, int sessionId)

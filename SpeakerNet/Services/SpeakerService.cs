@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Aperea.Data;
-using SpeakerNet.Extensions;
+using SpeakerNet.Infrastructure.Mappings;
 using SpeakerNet.Models;
 using SpeakerNet.ViewModels;
 
@@ -49,7 +49,7 @@ namespace SpeakerNet.Services
         public void UpdateSpeaker(Guid speakerId, SpeakerEditModel model)
         {
             var speaker = GetSpeaker(speakerId);
-            model.MapTo(speaker);
+            SpeakerMapper.UpdateFromEditModel(model, speaker);
             repository.SaveChanges();
         }
 
