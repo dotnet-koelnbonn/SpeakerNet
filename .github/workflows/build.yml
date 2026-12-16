@@ -30,7 +30,7 @@ jobs:
       - name: Test
         shell: pwsh
         run: |
-          nuget install xunit.runner.console -Version 1.9.1 -OutputDirectory "$env:RUNNER_TEMP\runners"
+          nuget install xunit.runners -Version 1.9.2 -OutputDirectory "$env:RUNNER_TEMP\runners"
           $xunit = Get-ChildItem "$env:RUNNER_TEMP\runners" -Recurse -Filter "xunit.console.clr4.exe" | Select-Object -First 1
           if (-not $xunit) { Write-Error "xunit console runner not found"; exit 1 }
           & $xunit.FullName "SpeakerWeb.Tests\bin\Release\SpeakerWeb.Tests.dll"
